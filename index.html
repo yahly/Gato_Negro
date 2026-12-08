@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catálogo de Bisutería</title>
+  <title>GATO NEGRO | Catálogo de Bisutería</title>
   <!-- Tipografías estilo editorial / joyería -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -141,7 +141,7 @@
 
     /* Hero Banner (Solo visible en Inicio) */
     .hero {
-      background: linear-gradient(rgba(28, 27, 26, 0.28), rgba(28, 27, 26, 0.28)), 
+      background: linear-gradient(rgba(28, 27, 26, 0.35), rgba(28, 27, 26, 0.35)), 
                   url('https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
       height: 56vh;
       min-height: 380px;
@@ -233,7 +233,7 @@
     .category-card-label {
       position: absolute;
       inset: 0;
-      background: rgba(0,0,0,0.22);
+      background: rgba(0,0,0,0.25);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -550,7 +550,7 @@
 
   <header>
     <div class="nav-container">
-      <a class="brand-logo" id="brandNameDisplay" onclick="selectCategory('Inicio')">TU MARCA</a>
+      <a class="brand-logo" id="brandNameDisplay" onclick="selectCategory('Inicio')">GATO NEGRO</a>
       
       <nav class="categories-nav" id="categoriesNav">
         <!-- Se llena dinámicamente con las categorías del Google Sheet -->
@@ -592,7 +592,7 @@
     <div class="modal-content">
       <button class="modal-close" onclick="closeModal()">&times;</button>
       <div class="modal-image">
-        <img id="modalImg" src="" alt="">
+        <img id="modalImg" src="" alt="" onerror="handleImgError(this)">
       </div>
       <div class="modal-details">
         <span class="product-category-tag" id="modalCat"></span>
@@ -626,28 +626,20 @@
   </div>
 
   <footer>
-    <p id="footerText">© 2026 Catálogo de Bisutería. Todos los derechos reservados.</p>
+    <p id="footerText">© 2026 GATO NEGRO. Todos los derechos reservados.</p>
   </footer>
 
   <script>
     // =========================================================================
-    // 1. CONFIGURACIÓN PRINCIPAL (EDITA ESTOS 3 DATOS)
+    // 1. CONFIGURACIÓN PRINCIPAL
     // =========================================================================
     const CONFIG = {
-      NOMBRE_MARCA: "AUREA BISUTERÍA",
-      WHATSAPP_NUMERO: "528112345678", // Código de país (52 para México) + 10 dígitos sin espacios ni "+"
+      NOMBRE_MARCA: "GATO NEGRO",
+      WHATSAPP_NUMERO: "528112345678", // <-- CAMBIA AQUÍ TU NÚMERO DE WHATSAPP (52 + 10 dígitos)
       GOOGLE_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSNODXlggn5KhK-WV7hZXSZYYju1ZRM0F3hpq8uppPMKaGFVyrwJRJsJuwx7bXWowi42yzmV1UKdyD-/pub?gid=0&single=true&output=csv"
     };
 
-    // Datos de ejemplo (se muestran automáticamente mientras dejas vacío GOOGLE_SHEET_CSV_URL)
-    const DEMO_PRODUCTS = [
-      { id: "C-01", categoria: "Collares", nombre: "Collar Solsticio", material: "Acero inoxidable baño oro 18k", descripcion: "Cadena eslabón fino de 45 cm con dije minimalista.", precio: "$320 MXN", imagen: "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=700&q=80", imagen_hover: "", destacado: "SI", disponible: "SI" },
-      { id: "A-01", categoria: "Anillos", nombre: "Anillo Ondas", material: "Plata ley .925", descripcion: "Anillo ajustable con textura orgánica hecho a mano.", precio: "$280 MXN", imagen: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=700&q=80", imagen_hover: "", destacado: "SI", disponible: "SI" },
-      { id: "C-02", categoria: "Collares", nombre: "Choker Perla Barroca", material: "Perla de río natural y broche dorado", descripcion: "Perlas seleccionadas de 38 cm + 5 cm de extensión.", precio: "$450 MXN", imagen: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=700&q=80", imagen_hover: "", destacado: "SI", disponible: "SI" },
-      { id: "P-01", categoria: "Pulseras", nombre: "Pulsera Eslabón Clásico", material: "Chapa de oro 18k", descripcion: "Resistente al agua, ideal para usar en capas.", precio: "$260 MXN", imagen: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=700&q=80", imagen_hover: "", destacado: "SI", disponible: "SI" },
-      { id: "A-02", categoria: "Anillos", nombre: "Set Anillos Minimal", material: "Acero dorado", descripcion: "Set de 3 anillos delgados combinables.", precio: "Cotizar", imagen: "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=700&q=80", imagen_hover: "", destacado: "NO", disponible: "SI" },
-      { id: "AR-01", categoria: "Aretes", nombre: "Arracadas Media Luna", material: "Acero inoxidable", descripcion: "Ligeras y cómodas para uso diario.", precio: "$240 MXN", imagen: "https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=700&q=80", imagen_hover: "", destacado: "SI", disponible: "SI" }
-    ];
+    const PLACEHOLDER_IMG = "data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22600%22%20height%3D%22800%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%23EAE5DC%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2218%22%20fill%3D%22%236E6A65%22%3EImagen%20no%20disponible%3C%2Ftext%3E%3C%2Fsvg%3E";
 
     let allProducts = [];
     let currentCategory = "Inicio";
@@ -657,14 +649,28 @@
     document.title = `${CONFIG.NOMBRE_MARCA} | Catálogo`;
     document.getElementById("footerText").textContent = `© ${new Date().getFullYear()} ${CONFIG.NOMBRE_MARCA}. Cotizaciones vía WhatsApp.`;
 
-    // Convierte enlaces compartidos de Google Drive en URLs de imagen directa
+    // Convierte enlaces compartidos de Google Drive en URLs de imagen directa sin bloqueo
     function formatImageUrl(url) {
-      if (!url) return "https://via.placeholder.com/600x800?text=Sin+Imagen";
-      const driveMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
-      if (url.includes("drive.google.com") && driveMatch) {
-        return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1000`;
+      if (!url) return PLACEHOLDER_IMG;
+      const cleanUrl = url.trim();
+      const driveMatch = cleanUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) || cleanUrl.match(/id=([a-zA-Z0-9_-]+)/);
+      if ((cleanUrl.includes("drive.google.com") || cleanUrl.includes("googleusercontent.com")) && driveMatch) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}=w1000`;
       }
-      return url.trim();
+      return cleanUrl;
+    }
+
+    // Respaldo automático si una foto tarda o falla al cargar
+    function handleImgError(img) {
+      const currentSrc = img.src;
+      const idMatch = currentSrc.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (idMatch && !img.dataset.retried) {
+        img.dataset.retried = "true";
+        img.src = `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w1000`;
+        return;
+      }
+      img.onerror = null;
+      img.src = PLACEHOLDER_IMG;
     }
 
     // Parser CSV ligero que soporta comas dentro de comillas
@@ -685,6 +691,7 @@
       }
       if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
       
+      if (!rows.length) return [];
       const headers = rows[0].map(h => h.toLowerCase().trim());
       return rows.slice(1).map(r => {
         const obj = {};
@@ -694,18 +701,17 @@
     }
 
     async function initCatalog() {
-      if (CONFIG.GOOGLE_SHEET_CSV_URL) {
-        try {
-          const res = await fetch(CONFIG.GOOGLE_SHEET_CSV_URL);
-          const csvText = await res.text();
-          const parsed = parseCSV(csvText);
-          allProducts = parsed.filter(p => (p.disponible || "SI").toUpperCase() !== "NO");
-        } catch (err) {
-          console.error("Error leyendo Google Sheet, cargando demo:", err);
-          allProducts = DEMO_PRODUCTS;
-        }
-      } else {
-        allProducts = DEMO_PRODUCTS;
+      try {
+        // Evita caché vieja agregando marca de tiempo
+        const separator = CONFIG.GOOGLE_SHEET_CSV_URL.includes("?") ? "&" : "?";
+        const fetchUrl = `${CONFIG.GOOGLE_SHEET_CSV_URL}${separator}t=${Date.now()}`;
+        const res = await fetch(fetchUrl);
+        const csvText = await res.text();
+        const parsed = parseCSV(csvText);
+        allProducts = parsed.filter(p => (p.disponible || "SI").toUpperCase() !== "NO" && p.nombre);
+      } catch (err) {
+        console.error("Error leyendo Google Sheet:", err);
+        allProducts = [];
       }
 
       renderNavigation();
@@ -735,7 +741,7 @@
         const imgUrl = formatImageUrl(sample ? sample.imagen : "");
         return `
           <div class="category-card" onclick="selectCategory('${cat}')">
-            <img src="${imgUrl}" alt="${cat}">
+            <img src="${imgUrl}" alt="${cat}" onerror="handleImgError(this)">
             <div class="category-card-label">${cat}</div>
           </div>
         `;
@@ -760,7 +766,6 @@
       const homeCollections = document.getElementById("homeCollections");
       const query = document.getElementById("searchInput").value.toLowerCase().trim();
 
-      // Mostrar portada solo en "Inicio" sin búsqueda activa
       const isHome = currentCategory === "Inicio" && !query;
       homeHero.style.display = isHome ? "flex" : "none";
       homeCollections.style.display = isHome ? "block" : "none";
@@ -793,8 +798,8 @@
         return `
           <article class="product-card">
             <div class="product-img-wrapper" onclick="openModal('${p.id}')">
-              <img class="main-img" src="${mainImg}" alt="${p.nombre}" loading="lazy">
-              ${hoverImg ? `<img class="hover-img" src="${hoverImg}" alt="${p.nombre}" loading="lazy">` : ''}
+              <img class="main-img" src="${mainImg}" alt="${p.nombre}" loading="lazy" onerror="handleImgError(this)">
+              ${hoverImg ? `<img class="hover-img" src="${hoverImg}" alt="${p.nombre}" loading="lazy" onerror="this.style.display='none'">` : ''}
             </div>
             <span class="product-category-tag">${p.categoria}</span>
             <h3 class="product-title" onclick="openModal('${p.id}')">${p.nombre}</h3>
@@ -820,7 +825,9 @@
     function openModal(id) {
       const p = allProducts.find(item => item.id === id);
       if (!p) return;
-      document.getElementById("modalImg").src = formatImageUrl(p.imagen);
+      const modalImg = document.getElementById("modalImg");
+      delete modalImg.dataset.retried;
+      modalImg.src = formatImageUrl(p.imagen);
       document.getElementById("modalCat").textContent = p.categoria;
       document.getElementById("modalTitle").textContent = p.nombre;
       document.getElementById("modalMaterial").textContent = p.material || "";
@@ -861,7 +868,7 @@
       }
       container.innerHTML = quoteBag.map(item => `
         <div class="drawer-item">
-          <img src="${formatImageUrl(item.imagen)}" alt="${item.nombre}">
+          <img src="${formatImageUrl(item.imagen)}" alt="${item.nombre}" onerror="handleImgError(this)">
           <div class="drawer-item-info">
             <strong>${item.nombre}</strong><br>
             <span style="color: var(--text-secondary); font-size: 11px;">${item.categoria} • Cant: ${item.qty}</span><br>
