@@ -660,12 +660,13 @@
     document.getElementById("footerText").textContent = `© ${new Date().getFullYear()} ${CONFIG.NOMBRE_MARCA}. Cotizaciones vía WhatsApp.`;
     document.getElementById("floatingWaBtn").href = `https://wa.me/${CONFIG.WHATSAPP_NUMERO}?text=${encodeURIComponent(`Hola ${CONFIG.NOMBRE_MARCA}, me gustaría solicitar información sobre sus piezas.`)}`;
 
-    function formatImageUrl(url) {
+    // Descarga tamaño ligero (400px) para la cuadrícula y alta calidad (1000px) para el zoom/modal
+    function formatImageUrl(url, size = 400) {
       if (!url) return PLACEHOLDER_IMG;
       const cleanUrl = url.trim();
       const driveMatch = cleanUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) || cleanUrl.match(/id=([a-zA-Z0-9_-]+)/);
       if ((cleanUrl.includes("drive.google.com") || cleanUrl.includes("googleusercontent.com")) && driveMatch) {
-        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}=w1000`;
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}=w${size}`;
       }
       return cleanUrl;
     }
@@ -818,7 +819,7 @@
       if (!p) return;
       const modalImg = document.getElementById("modalImg");
       delete modalImg.dataset.retried;
-      modalImg.src = formatImageUrl(p.imagen);
+      modalImg.src = formatImageUrl(p.imagen, 1000);
       document.getElementById("modalCat").textContent = p.categoria;
       document.getElementById("modalTitle").textContent = p.nombre;
       document.getElementById("modalMaterial").textContent = p.material || "";
