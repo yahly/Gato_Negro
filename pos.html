@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS & Inventario | GATO NEGRO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F4F4F5;
+      --surface: #FFFFFF;
+      --dark: #09090B;
+      --border: #E4E4E7;
+      --text: #18181B;
+      --muted: #71717A;
+      --accent: #B08D57;
+      --green: #16A34A;
+      --red: #DC2626;
+      --amber: #D97706;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--text); font-size: 13px; }
+
+    /* Pantalla de bloqueo por PIN */
+    .lock-screen {
+      position: fixed; inset: 0; background: var(--dark); color: #fff;
+      display: flex; align-items: center; justify-content: center; z-index: 999; padding: 20px;
+    }
+    .lock-card {
+      background: #18181B; border: 1px solid #27272A; padding: 36px 28px;
+      width: 100%; max-width: 360px; text-align: center; border-radius: 8px;
+    }
+    .lock-card h1 { font-family: 'Anton', sans-serif; letter-spacing: 3px; font-size: 32px; margin-bottom: 6px; }
+    .lock-card p { color: #A1A1AA; font-size: 12px; margin-bottom: 20px; }
+    .lock-input {
+      width: 100%; padding: 12px; font-size: 18px; text-align: center; letter-spacing: 6px;
+      background: #09090B; border: 1px solid #3F3F46; color: #fff; border-radius: 6px; margin-bottom: 14px;
+    }
+
+    /* Barra superior */
+    header {
+      background: var(--dark); color: #fff; padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .brand { font-family: 'Anton', sans-serif; font-size: 22px; letter-spacing: 2px; display: flex; align-items: center; gap: 10px; }
+    .badge-pos { background: var(--accent); color: #000; font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent; border: 1px solid #27272A; color: #A1A1AA;
+      padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; text-transform: uppercase;
+    }
+    .tab-btn.active, .tab-btn:hover { background: #fff; color: var(--dark); border-color: #fff; }
+
+    /* Contenedor Principal */
+    .container { max-width: 1440px; margin: 20px auto; padding: 0 16px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Layout Punto de Venta */
+    .pos-layout { display: grid; grid-template-columns: 1.4fr 0.9fr; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .pos-layout { grid-template-columns: 1fr; } }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+    .card-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+
+    .filters-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .input, select {
+      border: 1px solid var(--border); padding: 9px 12px; border-radius: 6px;
+      font-family: inherit; font-size: 12px; background: #fff; outline: none;
+    }
+    .input:focus, select:focus { border-color: var(--dark); }
+
+    /* Grid de productos POS */
+    .pos-products-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px;
+      max-height: 70vh; overflow-y: auto; padding-right: 4px;
+    }
+    .pos-item {
+      border: 1px solid var(--border); border-radius: 6px; padding: 10px; text-align: center;
+      cursor: pointer; transition: all 0.15s; position: relative; background: #fff;
+    }
+    .pos-item:hover { border-color: var(--dark); transform: translateY(-2px); }
+    .pos-item.out-of-stock { opacity: 0.55; }
+    .pos-item img { width: 70px; height: 70px; object-fit: contain; margin-bottom: 6px; }
+    .pos-item-name { font-weight: 600; font-size: 11px; margin-bottom: 2px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .pos-item-price { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .stock-pill {
+      position: absolute; top: 6px; right: 6px; font-size: 9px; font-weight: 700;
+      padding: 2px 6px; border-radius: 10px; background: #DCFCE7; color: var(--green);
+    }
+    .stock-pill.low { background: #FEF3C7; color: var(--amber); }
+    .stock-pill.zero { background: #FEE2E2; color: var(--red); }
+
+    /* Carrito / Ticket actual */
+    .cart-list { display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow-y: auto; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 24px; height: 24px; border: 1px solid var(--border); background: #FAFAFA; cursor: pointer; border-radius: 4px; font-weight: 700; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .totals-box { background: #FAFAFA; padding: 12px; border-radius: 6px; margin-bottom: 14px; }
+    .total-line { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 12px; }
+    .total-line.grand { font-size: 16px; font-weight: 700; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 6px; }
+
+    .btn {
+      padding: 11px 16px; border: none; border-radius: 6px; font-family: inherit;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; cursor: pointer;
+    }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-dark:hover { opacity: 0.9; }
+    .btn-outline { background: #fff; border: 1px solid var(--dark); color: var(--dark); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 10px; }
+
+    /* Tablas de Historial e Inventario */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #FAFAFA; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+
+    .status-tag { padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; }
+    .status-pagada { background: #DCFCE7; color: var(--green); }
+    .status-cotizada { background: #FEF3C7; color: var(--amber); }
+
+    /* Modal Ticket Imprimible */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      display: none; align-items: center; justify-content: center; z-index: 500; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .ticket-box {
+      background: #fff; width: 100%; max-width: 380px; padding: 24px; border-radius: 6px;
+      font-family: 'Courier New', monospace; color: #000;
+    }
+    .ticket-center { text-align: center; }
+    .ticket-divider { border-top: 1px dashed #999; margin: 10px 0; }
+    .ticket-row { display: flex; justify-content: space-between; font-size: 12px; margin: 4px 0; }
+
+    /* Estilos exclusivos al imprimir */
+    @media print {
+      body * { visibility: hidden; }
+      #printableTicket, #printableTicket * { visibility: visible; }
+      #printableTicket { position: fixed; left: 0; top: 0; width: 80mm; padding: 10px; box-shadow: none; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pantalla de acceso con PIN -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <h1>GATO NEGRO</h1>
+      <p>Acceso exclusivo Punto de Venta e Inventario</p>
+      <input type="password" id="pinInput" class="lock-input" placeholder="••••" maxlength="10" onkeydown="if(event.key==='Enter') unlockPOS()">
+      <button class="btn btn-dark" style="width:100%; background:#B08D57; color:#000;" onclick="unlockPOS()">Entrar al Sistema</button>
+      <p id="lockError" style="color:#F87171; margin-top:10px; display:none;"></p>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      GATO NEGRO <span class="badge-pos">POS & INVENTARIO</span>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('pos', this)">Caja / Cotizador</button>
+      <button class="tab-btn" onclick="switchTab('historial', this)">Ventas y Cotizaciones</button>
+      <button class="tab-btn" onclick="switchTab('inventario', this)">Inventario & Compras</button>
+      <button class="tab-btn" onclick="switchTab('alta', this)">+ Alta Producto</button>
+      <button class="tab-btn" onclick="loadAllData()" title="Sincronizar con Google Sheets">↻ Actualizar</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 1: PUNTO DE VENTA Y COTIZADOR                               -->
+    <!-- =================================================================== -->
+    <section id="tab-pos" class="view-section active">
+      <div class="pos-layout">
+        <div class="card">
+          <div class="card-title">
+            <span>Catálogo en Inventario</span>
+            <span id="posCountLabel" style="color:var(--muted); font-size:11px;">0 productos</span>
+          </div>
+          <div class="filters-row">
+            <input type="text" id="posSearch" class="input" style="flex:1;" placeholder="Buscar por nombre o código (ID)..." oninput="renderPosGrid()">
+            <select id="posCatFilter" onchange="renderPosGrid()">
+              <option value="">Todas las categorías</option>
+            </select>
+          </div>
+          <div class="pos-products-grid" id="posProductsGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Nota Actual</span>
+            <button class="btn btn-outline btn-sm" onclick="clearCart()">Limpiar</button>
+          </div>
+
+          <div class="cart-list" id="cartList">
+            <p style="color:var(--muted); text-align:center; padding:20px 0;">Selecciona piezas de la izquierda para comenzar.</p>
+          </div>
+
+          <div class="form-grid">
+            <input type="text" id="clientName" class="input" placeholder="Nombre del cliente">
+            <input type="text" id="clientPhone" class="input" placeholder="WhatsApp (ej. 8112345678)">
+            <select id="orderType" onchange="togglePaymentMethod()">
+              <option value="Venta">Venta Directa (Descuenta Stock)</option>
+              <option value="Cotización">Cotización (No descuenta aún)</option>
+            </select>
+            <select id="paymentMethod">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Tarjeta">Tarjeta</option>
+            </select>
+            <input type="number" id="discountInput" class="input" placeholder="Descuento ($)" min="0" value="0" oninput="updateTotals()">
+            <input type="text" id="orderNotes" class="input" placeholder="Notas (ej. Entrega en punto medio)">
+          </div>
+
+          <div class="totals-box">
+            <div class="total-line"><span>Subtotal:</span><span id="subtotalLabel">$0.00</span></div>
+            <div class="total-line"><span>Descuento:</span><span id="discountLabel">-$0.00</span></div>
+            <div class="total-line grand"><span>TOTAL:</span><span id="totalLabel">$0.00</span></div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button class="btn btn-dark" id="submitOrderBtn" onclick="submitOrder()">Registrar y Generar Ticket</button>
+            <button class="btn btn-green" onclick="sendCartWhatsAppOnly()">Enviar por WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 2: HISTORIAL DE VENTAS Y COTIZACIONES                       -->
+    <!-- =================================================================== -->
+    <section id="tab-historial" class="view-section">
+      <div class="card">
+        <div class="card-title">
+          <span>Historial de Ventas y Cotizaciones</span>
+          <select id="histFilter" onchange="renderHistory()">
+            <option value="">Todos los registros</option>
+            <option value="Venta">Solo Ventas</option>
+            <option value="Cotización">Solo Cotizaciones</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Folio</th>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Cliente</th>
+                <th>Detalle</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 3: INVENTARIO Y REGISTRO DE COMPRAS                         -->
+    <!-- =================================================================== -->
+    <section id="tab-inventario" class="view-section">
+      <div class="pos-layout">
+        <div class="card">
+          <div class="card-title"><span>Existencias Actuales</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Pieza</th>
+                  <th>Categoría</th>
+                  <th>Costo</th>
+                  <th>Precio Venta</th>
+                  <th>Stock</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Registrar Compra / Entrada de Stock</span></div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
+            <select id="buyProductSelect"></select>
+            <input type="text" id="buyProvider" class="input" placeholder="Proveedor / Lote">
+            <div class="form-grid" style="margin-bottom:0;">
+              <input type="number" id="buyQty" class="input" placeholder="Cantidad recibida" min="1" value="1">
+              <input type="number" id="buyUnitCost" class="input" placeholder="Costo unitario ($)" min="0" step="0.01">
+            </div>
+            <input type="text" id="buyNotes" class="input" placeholder="Notas de compra">
+            <button class="btn btn-dark" onclick="submitPurchase()">Sumar al Inventario</button>
+          </div>
+
+          <div class="card-title"><span>Últimas Compras</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Folio</th><th>Pieza</th><th>Cant.</th><th>Total</th></tr>
+              </thead>
+              <tbody id="purchasesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 4: ALTA RÁPIDA DE PRODUCTO NUEVO                            -->
+    <!-- =================================================================== -->
+    <section id="tab-alta" class="view-section">
+      <div class="card" style="max-width:620px; margin:0 auto;">
+        <div class="card-title"><span>Dar de Alta Nueva Pieza en Google Sheets</span></div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="form-grid" style="margin-bottom:0;">
+            <input type="text" id="newId" class="input" placeholder="ID (opcional, ej. 022)">
+            <input type="text" id="newCat" class="input" placeholder="Categoría (ej. Anillos, Collares)" required>
+          </div>
+          <input type="text" id="newName" class="input" placeholder="Nombre de la pieza *" required>
+          <div class="form-grid" style="margin-bottom:0;">
+            <input type="text" id="newMaterial" class="input" placeholder="Material (ej. Acero inoxidable)">
+            <input type="text" id="newPrice" class="input" placeholder="Precio venta (ej. $250)">
+          </div>
+          <input type="text" id="newDesc" class="input" placeholder="Descripción de la pieza">
+          <input type="text" id="newImg" class="input" placeholder="URL imagen principal (Google Drive)">
+          <input type="text" id="newImgHover" class="input" placeholder="URL segunda imagen (opcional)">
+          <div class="form-grid" style="margin-bottom:0;">
+            <input type="number" id="newStock" class="input" placeholder="Stock inicial" value="1" min="0">
+            <input type="number" id="newCost" class="input" placeholder="Costo de compra ($)" value="0" min="0">
+          </div>
+          <select id="newFeatured">
+            <option value="NO">Destacado en Inicio: NO</option>
+            <option value="SI">Destacado en Inicio: SI</option>
+          </select>
+          <button class="btn btn-dark" onclick="submitNewProduct()">Guardar Pieza en Catálogo e Inventario</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Ticket Imprimible / WhatsApp -->
+  <div class="modal-backdrop" id="ticketModal" onclick="if(event.target===this) closeTicketModal()">
+    <div style="background:#fff; padding:20px; border-radius:8px; max-width:420px; width:100%;">
+      <div class="ticket-box" id="printableTicket">
+        <div class="ticket-center">
+          <strong style="font-size:18px; letter-spacing:2px;">GATO NEGRO</strong><br>
+          <span style="font-size:11px;">Bisutería & Accesorios</span><br>
+          <span style="font-size:11px;" id="tFolio"></span><br>
+          <span style="font-size:10px;" id="tFecha"></span>
+        </div>
+        <div class="ticket-divider"></div>
+        <div style="font-size:11px;">
+          <div><strong>Cliente:</strong> <span id="tCliente"></span></div>
+          <div><strong>Tipo:</strong> <span id="tTipo"></span></div>
+        </div>
+        <div class="ticket-divider"></div>
+        <div id="tItems"></div>
+        <div class="ticket-divider"></div>
+        <div class="ticket-row"><span>Subtotal:</span><span id="tSubtotal"></span></div>
+        <div class="ticket-row"><span>Descuento:</span><span id="tDescuento"></span></div>
+        <div class="ticket-row" style="font-weight:bold; font-size:14px;"><span>TOTAL:</span><span id="tTotal"></span></div>
+        <div class="ticket-divider"></div>
+        <div class="ticket-center" style="font-size:10px; margin-top:8px;">
+          ¡Gracias por tu preferencia!<br>Cotizaciones y pedidos por WhatsApp
+        </div>
+      </div>
+
+      <div class="no-print" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
+        <button class="btn btn-dark" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        <button class="btn btn-green" id="ticketWaBtn">📲 Enviar WhatsApp</button>
+        <button class="btn btn-outline" style="grid-column:span 2;" onclick="closeTicketModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT IMPLEMENTADO
+    // =========================================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZEF9ARqBzmJKgic4-uh9ZXXhZjhxNm-jYbYn_qVtPwwa7FOXa3rScU-nVDd0noUqMiQ/exec";
+
+    let ADMIN_PIN = sessionStorage.getItem("gn_pos_pin") || "";
+    let products = [];
+    let ventas = [];
+    let compras = [];
+    let cart = [];
+
+    if (ADMIN_PIN) {
+      document.getElementById("lockScreen").style.display = "none";
+      loadAllData();
+    }
+
+    async function unlockPOS() {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (!pin) return;
+      ADMIN_PIN = pin;
+      const ok = await loadAllData();
+      if (ok) {
+        sessionStorage.setItem("gn_pos_pin", pin);
+        document.getElementById("lockScreen").style.display = "none";
+      } else {
+        ADMIN_PIN = "";
+        const err = document.getElementById("lockError");
+        err.textContent = "PIN incorrecto o error de conexión con Apps Script.";
+        err.style.display = "block";
+      }
+    }
+
+    async function apiCall(action, extra = {}) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ pin: ADMIN_PIN, action, ...extra })
+      });
+      return await res.json();
+    }
+
+    async function loadAllData() {
+      try {
+        const res = await apiCall("getInitialData");
+        if (!res.ok) return false;
+        products = res.products || [];
+        ventas = res.ventas || [];
+        compras = res.compras || [];
+
+        populateCategories();
+        renderPosGrid();
+        renderHistory();
+        renderInventory();
+        return true;
+      } catch (e) {
+        console.error(e);
+        return false;
+      }
+    }
+
+    function formatImg(url) {
+      if (!url) return "data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22100%22%20height%3D%22100%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%23F4F4F5%22%2F%3E%3C/svg%3E";
+      const match = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/id=([a-zA-Z0-9_-]+)/);
+      if (String(url).includes("drive.google.com") && match) {
+        return `https://lh3.googleusercontent.com/d/${match[1]}=w250`;
+      }
+      return url;
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`tab-${tabId}`).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function populateCategories() {
+      const cats = [...new Set(products.map(p => p.categoria).filter(Boolean))];
+      const sel = document.getElementById("posCatFilter");
+      sel.innerHTML = `<option value="">Todas las categorías</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join("");
+
+      const buySel = document.getElementById("buyProductSelect");
+      buySel.innerHTML = products.map(p => `<option value="${p.id}">[${p.id}] ${p.nombre} (Stock: ${p.stock})</option>`).join("");
+    }
+
+    function renderPosGrid() {
+      const q = document.getElementById("posSearch").value.toLowerCase().trim();
+      const cat = document.getElementById("posCatFilter").value;
+      const filtered = products.filter(p => {
+        const matchQ = !q || String(p.nombre).toLowerCase().includes(q) || String(p.id).toLowerCase().includes(q);
+        const matchC = !cat || p.categoria === cat;
+        return matchQ && matchC;
+      });
+
+      document.getElementById("posCountLabel").textContent = `${filtered.length} piezas`;
+      document.getElementById("posProductsGrid").innerHTML = filtered.map(p => {
+        const stockClass = p.stock === 0 ? "zero" : (p.stock <= p.stock_minimo ? "low" : "");
+        return `
+          <div class="pos-item ${p.stock === 0 ? 'out-of-stock' : ''}" onclick="addToCart('${p.id}')">
+            <span class="stock-pill ${stockClass}">Stock: ${p.stock}</span>
+            <img src="${formatImg(p.imagen)}" alt="${p.nombre}">
+            <div class="pos-item-name" title="${p.nombre}">${p.nombre}</div>
+            <div class="pos-item-price">$${p.precio_num.toFixed(2)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addToCart(id) {
+      const prod = products.find(p => String(p.id) === String(id));
+      if (!prod) return;
+      const existing = cart.find(c => String(c.id) === String(id));
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: prod.id, nombre: prod.nombre, precio: prod.precio_num, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(c => String(c.id) === String(id));
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(c => String(c.id) !== String(id));
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      document.getElementById("clientName").value = "";
+      document.getElementById("clientPhone").value = "";
+      document.getElementById("discountInput").value = 0;
+      document.getElementById("orderNotes").value = "";
+      renderCart();
+    }
+
+    function togglePaymentMethod() {
+      const isSale = document.getElementById("orderType").value === "Venta";
+      document.getElementById("paymentMethod").style.display = isSale ? "block" : "none";
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartList");
+      if (!cart.length) {
+        container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px 0;">Selecciona piezas de la izquierda para comenzar.</p>`;
+      } else {
+        container.innerHTML = cart.map(item => `
+          <div class="cart-row">
+            <div style="flex:1;">
+              <strong>${item.nombre}</strong><br>
+              <span style="color:var(--muted); font-size:11px;">$${item.precio.toFixed(2)} c/u</span>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
+              <span>${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+            </div>
+            <strong style="width:65px; text-align:right;">$${(item.precio * item.qty).toFixed(2)}</strong>
+          </div>
+        `).join("");
+      }
+      updateTotals();
+    }
+
+    function updateTotals() {
+      const subtotal = cart.reduce((acc, i) => acc + (i.precio * i.qty), 0);
+      const discount = Number(document.getElementById("discountInput").value) || 0;
+      const total = Math.max(0, subtotal - discount);
+      document.getElementById("subtotalLabel").textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById("discountLabel").textContent = `-$${discount.toFixed(2)}`;
+      document.getElementById("totalLabel").textContent = `$${total.toFixed(2)}`;
+      return { subtotal, discount, total };
+    }
+
+    async function submitOrder() {
+      if (!cart.length) return alert("Agrega al menos una pieza.");
+      const btn = document.getElementById("submitOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "Guardando...";
+
+      const { subtotal, discount, total } = updateTotals();
+      const payload = {
+        tipo: document.getElementById("orderType").value,
+        cliente: document.getElementById("clientName").value.trim() || "Público General",
+        telefono: document.getElementById("clientPhone").value.trim(),
+        metodo_pago: document.getElementById("paymentMethod").value,
+        notas: document.getElementById("orderNotes").value.trim(),
+        items: cart,
+        subtotal,
+        descuento: discount,
+        total
+      };
+
+      const res = await apiCall("saveOrder", { data: payload });
+      btn.disabled = false;
+      btn.textContent = "Registrar y Generar Ticket";
+
+      if (res.ok) {
+        openTicketModal({ ...payload, folio: res.folio, fecha: res.fecha });
+        clearCart();
+        loadAllData();
+      } else {
+        alert("Error: " + res.error);
+      }
+    }
+
+    function sendCartWhatsAppOnly() {
+      if (!cart.length) return alert("Agrega piezas primero.");
+      const { subtotal, discount, total } = updateTotals();
+      const orderData = {
+        folio: "BORRADOR",
+        tipo: document.getElementById("orderType").value,
+        cliente: document.getElementById("clientName").value.trim() || "Cliente",
+        telefono: document.getElementById("clientPhone").value.trim(),
+        items: cart,
+        subtotal, descuento: discount, total
+      };
+      window.open(buildTicketWhatsAppUrl(orderData), "_blank");
+    }
+
+    function buildTicketWhatsAppUrl(order) {
+      const lines = order.items.map(i => `• ${i.qty}x ${i.nombre} — $${(i.precio * i.qty).toFixed(2)}`).join("\n");
+      const msg = `*GATO NEGRO* (${order.tipo} ${order.folio})\nHola ${order.cliente}, te comparto el resumen:\n\n${lines}\n\nSubtotal: $${Number(order.subtotal).toFixed(2)}\nDescuento: -$${Number(order.descuento).toFixed(2)}\n*Total: $${Number(order.total).toFixed(2)}*`;
+      const phone = String(order.telefono || "").replace(/\D/g, "");
+      const fullPhone = phone.length === 10 ? `52${phone}` : phone;
+      return fullPhone ? `https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+
+    function openTicketModal(order) {
+      document.getElementById("tFolio").textContent = `Folio: ${order.folio}`;
+      document.getElementById("tFecha").textContent = order.fecha || new Date().toLocaleString();
+      document.getElementById("tCliente").textContent = order.cliente;
+      document.getElementById("tTipo").textContent = order.tipo;
+      document.getElementById("tItems").innerHTML = order.items.map(i => `
+        <div class="ticket-row">
+          <span>${i.qty}x ${i.nombre}</span>
+          <span>$${(i.precio * i.qty).toFixed(2)}</span>
+        </div>
+      `).join("");
+      document.getElementById("tSubtotal").textContent = `$${Number(order.subtotal).toFixed(2)}`;
+      document.getElementById("tDescuento").textContent = `-$${Number(order.descuento).toFixed(2)}`;
+      document.getElementById("tTotal").textContent = `$${Number(order.total).toFixed(2)}`;
+      document.getElementById("ticketWaBtn").onclick = () => window.open(buildTicketWhatsAppUrl(order), "_blank");
+      document.getElementById("ticketModal").classList.add("open");
+    }
+
+    function closeTicketModal() {
+      document.getElementById("ticketModal").classList.remove("open");
+    }
+
+    function renderHistory() {
+      const filter = document.getElementById("histFilter").value;
+      const list = ventas.filter(v => !filter || v.tipo === filter);
+      document.getElementById("historyTableBody").innerHTML = list.map(v => {
+        const itemsParsed = JSON.parse(v.items_json || "[]");
+        const orderObj = {
+          folio: v.folio, fecha: v.fecha, tipo: v.tipo, cliente: v.cliente,
+          telefono: v.telefono, items: itemsParsed, subtotal: v.subtotal,
+          descuento: v.descuento, total: v.total
+        };
+        const isQuote = v.estado === "Cotizada";
+        return `
+          <tr>
+            <td><strong>${v.folio}</strong></td>
+            <td>${v.fecha}</td>
+            <td>${v.tipo}</td>
+            <td>${v.cliente}</td>
+            <td style="max-width:240px;">${v.resumen_items}</td>
+            <td><strong>$${Number(v.total).toFixed(2)}</strong></td>
+            <td><span class="status-tag ${isQuote ? 'status-cotizada' : 'status-pagada'}">${v.estado}</span></td>
+            <td style="display:flex; gap:6px;">
+              <button class="btn btn-outline btn-sm" onclick='openTicketModal(${JSON.stringify(orderObj)})'>Ticket</button>
+              ${isQuote ? `<button class="btn btn-green btn-sm" onclick="convertToSale('${v.folio}')">Cobrar</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function convertToSale(folio) {
+      const metodo = prompt("Método de pago (Efectivo, Transferencia, Tarjeta):", "Efectivo");
+      if (!metodo) return;
+      const res = await apiCall("convertQuoteToSale", { folio, metodo_pago: metodo });
+      if (res.ok) {
+        alert("Cotización convertida a venta y descontada del inventario.");
+        loadAllData();
+      } else {
+        alert("Error: " + res.error);
+      }
+    }
+
+    function renderInventory() {
+      document.getElementById("inventoryTableBody").innerHTML = products.map(p => `
+        <tr>
+          <td>${p.id}</td>
+          <td><strong>${p.nombre}</strong></td>
+          <td>${p.categoria}</td>
+          <td>$${p.costo.toFixed(2)}</td>
+          <td>$${p.precio_num.toFixed(2)}</td>
+          <td><strong style="color:${p.stock === 0 ? 'var(--red)' : 'var(--green)'};">${p.stock}</strong></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("purchasesTableBody").innerHTML = compras.map(c => `
+        <tr>
+          <td>${c.folio}</td>
+          <td>${c.nombre_producto}</td>
+          <td>+${c.cantidad}</td>
+          <td>$${Number(c.total_compra).toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function submitPurchase() {
+      const data = {
+        id_producto: document.getElementById("buyProductSelect").value,
+        proveedor: document.getElementById("buyProvider").value.trim(),
+        cantidad: Number(document.getElementById("buyQty").value) || 0,
+        costo_unitario: Number(document.getElementById("buyUnitCost").value) || 0,
+        notas: document.getElementById("buyNotes").value.trim()
+      };
+      if (data.cantidad <= 0) return alert("Ingresa una cantidad válida.");
+      const res = await apiCall("registerPurchase", { data });
+      if (res.ok) {
+        alert(`Compra ${res.folio} registrada y sumada al stock.`);
+        document.getElementById("buyQty").value = 1;
+        document.getElementById("buyUnitCost").value = "";
+        document.getElementById("buyNotes").value = "";
+        loadAllData();
+      } else {
+        alert("Error: " + res.error);
+      }
+    }
+
+    async function submitNewProduct() {
+      const nombre = document.getElementById("newName").value.trim();
+      if (!nombre) return alert("El nombre de la pieza es obligatorio.");
+      const data = {
+        id: document.getElementById("newId").value.trim(),
+        categoria: document.getElementById("newCat").value.trim() || "General",
+        nombre,
+        material: document.getElementById("newMaterial").value.trim(),
+        descripcion: document.getElementById("newDesc").value.trim(),
+        precio: document.getElementById("newPrice").value.trim(),
+        imagen: document.getElementById("newImg").value.trim(),
+        imagen_hover: document.getElementById("newImgHover").value.trim(),
+        stock: Number(document.getElementById("newStock").value) || 0,
+        costo: Number(document.getElementById("newCost").value) || 0,
+        destacado: document.getElementById("newFeatured").value
+      };
+      const res = await apiCall("createProduct", { data });
+      if (res.ok) {
+        alert(`Pieza dada de alta con ID ${res.id}. Ya está visible tanto en el POS como en el catálogo.`);
+        document.getElementById("newId").value = "";
+        document.getElementById("newName").value = "";
+        document.getElementById("newMaterial").value = "";
+        document.getElementById("newDesc").value = "";
+        document.getElementById("newPrice").value = "";
+        document.getElementById("newImg").value = "";
+        document.getElementById("newImgHover").value = "";
+        loadAllData();
+      } else {
+        alert("Error: " + res.error);
+      }
+    }
+  </script>
+</body>
+</html>
