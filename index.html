@@ -261,15 +261,14 @@
       opacity: 0;
     }
 
-    /* Efecto lupa/zoom al acercar el mouse */
     .product-card:hover .product-img-wrapper img.main-img {
-      transform: scale(1.26);
+      transform: scale(1.24);
       filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.14));
     }
 
     .product-card:hover .product-img-wrapper img.hover-img {
       opacity: 1;
-      transform: scale(1.26);
+      transform: scale(1.24);
       filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.14));
     }
 
@@ -291,13 +290,12 @@
       margin-bottom: 8px;
     }
 
-    /* Acciones sutiles (se intensifican al pasar el mouse) */
     .card-actions {
       margin-top: auto;
       display: flex;
       gap: 4px;
       width: 100%;
-      opacity: 0.75;
+      opacity: 0.85;
       transition: opacity 0.2s ease;
     }
 
@@ -345,7 +343,7 @@
       border-color: #128C7E;
     }
 
-    /* Botón Flotante de WhatsApp (esquina inferior derecha) */
+    /* Botón Flotante de WhatsApp */
     .floating-wa {
       position: fixed;
       bottom: 22px;
@@ -380,11 +378,11 @@
       fill: #FFFFFF;
     }
 
-    /* Modal Vista Ampliada del Producto */
+    /* Modal Vista Ampliada con Galería + Lupa Zoom */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.6);
       display: none;
       align-items: center;
       justify-content: center;
@@ -398,43 +396,124 @@
 
     .modal-content {
       background: #FFFFFF;
-      max-width: 780px;
+      max-width: 880px;
       width: 100%;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.15fr 0.85fr;
       position: relative;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
     }
 
     .modal-close {
       position: absolute;
       top: 12px;
       right: 16px;
-      background: none;
-      border: none;
-      font-size: 26px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 20px;
+      line-height: 1;
       cursor: pointer;
       color: var(--text-primary);
-      z-index: 10;
-    }
-
-    .modal-image {
-      background: #FFFFFF;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
     }
 
-    .modal-image img {
+    .modal-close:hover {
+      background: #050505;
+      color: #FFFFFF;
+    }
+
+    .modal-gallery {
+      background: #FAFAFA;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    /* Contenedor con lupa interactiva */
+    .zoom-stage {
+      position: relative;
       width: 100%;
-      max-height: 400px;
+      aspect-ratio: 1 / 1;
+      max-height: 430px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      cursor: zoom-in;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-stage.zoomed {
+      cursor: zoom-out;
+    }
+
+    .zoom-stage img {
+      width: 92%;
+      height: 92%;
+      object-fit: contain;
+      transition: transform 0.2s ease-out;
+      transform-origin: center center;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .zoom-stage.zoomed img {
+      transform: scale(2.35);
+    }
+
+    .zoom-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(5, 5, 5, 0.72);
+      color: #FFFFFF;
+      font-size: 10px;
+      letter-spacing: 0.6px;
+      padding: 4px 9px;
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    .modal-thumbs {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .thumb-btn {
+      width: 62px;
+      height: 62px;
+      padding: 4px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-color);
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .thumb-btn.active, .thumb-btn:hover {
+      border-color: #050505;
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
       object-fit: contain;
     }
 
     .modal-details {
-      padding: 32px 28px;
+      padding: 36px 28px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -451,19 +530,44 @@
     .modal-details h2 {
       font-family: 'Cormorant Garamond', serif;
       font-size: 30px;
-      margin: 6px 0;
+      margin: 6px 0 4px;
+      line-height: 1.2;
+    }
+
+    .modal-id {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
     }
 
     .modal-material {
       font-size: 12px;
+      font-weight: 500;
       color: var(--accent-gold);
       margin-bottom: 12px;
     }
 
+    .modal-price {
+      font-size: 18px;
+      font-weight: 600;
+      color: #111111;
+      margin-bottom: 16px;
+    }
+
+    .modal-desc-label {
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
     .modal-desc {
       font-size: 13px;
-      color: var(--text-secondary);
+      color: #333333;
+      line-height: 1.65;
       margin-bottom: 24px;
+      white-space: pre-line;
     }
 
     /* Panel Lateral: Lista de Cotización */
@@ -557,7 +661,7 @@
 
     @media (max-width: 768px) {
       .modal-content { grid-template-columns: 1fr; }
-      .modal-details { border-left: none; border-top: 1px solid var(--border-color); }
+      .modal-details { border-left: none; border-top: 1px solid var(--border-color); padding: 24px 20px; }
     }
   </style>
 </head>
@@ -585,7 +689,7 @@
   <!-- Cuadrícula de Productos -->
   <main class="catalog-section">
     <div class="catalog-header">
-      <h2 id="catalogHeading">Colección</h2>
+      <h2 id="catalogHeading">Destacados</h2>
       <span class="product-count" id="productCount">Cargando...</span>
     </div>
     <div class="products-grid" id="productsGrid"></div>
@@ -597,20 +701,28 @@
     <span>WhatsApp</span>
   </a>
 
-  <!-- Modal Vista Rápida del Producto -->
+  <!-- Modal Vista Ampliada con Galería y Zoom -->
   <div class="modal-backdrop" id="productModal" onclick="if(event.target===this) closeModal()">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeModal()">&times;</button>
-      <div class="modal-image">
-        <img id="modalImg" src="" alt="" onerror="handleImgError(this)">
+      <button class="modal-close" onclick="closeModal()" aria-label="Cerrar">&times;</button>
+      
+      <div class="modal-gallery">
+        <div class="zoom-stage" id="zoomStage">
+          <img id="modalImg" src="" alt="" onerror="handleImgError(this)">
+          <span class="zoom-hint" id="zoomHint">Pasa el cursor o toca para hacer zoom</span>
+        </div>
+        <div class="modal-thumbs" id="modalThumbs"></div>
       </div>
+
       <div class="modal-details">
         <span class="product-category-tag" id="modalCat"></span>
         <h2 id="modalTitle"></h2>
+        <p class="modal-id" id="modalId"></p>
         <p class="modal-material" id="modalMaterial"></p>
-        <p class="product-price" id="modalPrice" style="font-size: 15px; color: #111; font-weight: 500;"></p>
+        <p class="modal-price" id="modalPrice"></p>
+        <p class="modal-desc-label">Descripción</p>
         <p class="modal-desc" id="modalDesc"></p>
-        <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: auto;">
           <button class="btn-whatsapp-full" id="modalDirectWaBtn">Cotizar esta pieza por WhatsApp</button>
           <button class="btn-outline" id="modalAddBagBtn" style="padding: 11px; font-size: 10px;">+ Agregar a lista de cotización</button>
         </div>
@@ -660,7 +772,7 @@
     document.getElementById("footerText").textContent = `© ${new Date().getFullYear()} ${CONFIG.NOMBRE_MARCA}. Cotizaciones vía WhatsApp.`;
     document.getElementById("floatingWaBtn").href = `https://wa.me/${CONFIG.WHATSAPP_NUMERO}?text=${encodeURIComponent(`Hola ${CONFIG.NOMBRE_MARCA}, me gustaría solicitar información sobre sus piezas.`)}`;
 
-    // Descarga tamaño ligero (400px) para la cuadrícula y alta calidad (1000px) para el zoom/modal
+    // Descarga tamaño ligero (400px) para galería y alta calidad (1600px) para zoom en modal
     function formatImageUrl(url, size = 400) {
       if (!url) return PLACEHOLDER_IMG;
       const cleanUrl = url.trim();
@@ -683,6 +795,10 @@
       img.src = PLACEHOLDER_IMG;
     }
 
+    function normalizeKey(str) {
+      return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    }
+
     function parseCSV(text) {
       const rows = [];
       let row = [], cell = "", inQuotes = false;
@@ -701,10 +817,13 @@
       if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
       
       if (!rows.length) return [];
-      const headers = rows[0].map(h => h.toLowerCase().trim());
-      return rows.slice(1).map(r => {
-        const obj = {};
-        headers.forEach((h, idx) => obj[h] = r[idx] || "");
+      const headers = rows[0].map(normalizeKey);
+      return rows.slice(1).map((r, index) => {
+        const obj = { _uid: `item-${index}` };
+        headers.forEach((h, idx) => obj[h] = (r[idx] || "").trim());
+        obj.id = obj.id || `P-${index + 1}`;
+        obj.descripcion = obj.descripcion || obj.detalle || obj.detalles || "";
+        obj.material = obj.material || obj.materiales || "";
         return obj;
       });
     }
@@ -771,7 +890,8 @@
         filtered = allProducts.filter(p =>
           p.nombre.toLowerCase().includes(query) ||
           p.categoria.toLowerCase().includes(query) ||
-          (p.material && p.material.toLowerCase().includes(query))
+          (p.material && p.material.toLowerCase().includes(query)) ||
+          (p.descripcion && p.descripcion.toLowerCase().includes(query))
         );
       } else if (currentCategory === "Inicio") {
         heading.textContent = "Destacados";
@@ -787,19 +907,19 @@
       countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'pieza' : 'piezas'}`;
 
       grid.innerHTML = filtered.map(p => {
-        const mainImg = formatImageUrl(p.imagen);
-        const hoverImg = p.imagen_hover ? formatImageUrl(p.imagen_hover) : "";
+        const mainImg = formatImageUrl(p.imagen, 400);
+        const hoverImg = p.imagen_hover ? formatImageUrl(p.imagen_hover, 400) : "";
         const waUrl = buildSingleWhatsAppUrl(p);
         return `
           <article class="product-card">
-            <div class="product-img-wrapper" onclick="openModal('${p.id}')">
+            <div class="product-img-wrapper" onclick="openModal('${p._uid}')">
               <img class="main-img" src="${mainImg}" alt="${p.nombre}" loading="lazy" onerror="handleImgError(this)">
               ${hoverImg ? `<img class="hover-img" src="${hoverImg}" alt="${p.nombre}" loading="lazy" onerror="this.style.display='none'">` : ''}
             </div>
-            <h3 class="product-title" onclick="openModal('${p.id}')" title="${p.nombre}">${p.nombre}</h3>
+            <h3 class="product-title" onclick="openModal('${p._uid}')" title="${p.nombre}">${p.nombre}</h3>
             <p class="product-price">${p.precio || 'Cotizar'}</p>
             <div class="card-actions">
-              <button class="btn-outline" onclick="addToBag('${p.id}')">+ Lista</button>
+              <button class="btn-outline" onclick="addToBag('${p._uid}')">+ Lista</button>
               <a class="btn-wa-direct" href="${waUrl}" target="_blank" rel="noopener">Cotizar</a>
             </div>
           </article>
@@ -814,38 +934,119 @@
       return `https://wa.me/${CONFIG.WHATSAPP_NUMERO}?text=${encodeURIComponent(msg)}`;
     }
 
-    function openModal(id) {
-      const p = allProducts.find(item => item.id === id);
-      if (!p) return;
-      const modalImg = document.getElementById("modalImg");
+    // =========================================================================
+    // MODAL CON GALERÍA DE 2 IMÁGENES Y LUPA INTERACTIVA
+    // =========================================================================
+    const zoomStage = document.getElementById("zoomStage");
+    const modalImg = document.getElementById("modalImg");
+    const zoomHint = document.getElementById("zoomHint");
+    let isTouchZoomed = false;
+
+    function setModalMainImage(rawUrl) {
       delete modalImg.dataset.retried;
-      modalImg.src = formatImageUrl(p.imagen, 1000);
-      document.getElementById("modalCat").textContent = p.categoria;
+      modalImg.src = formatImageUrl(rawUrl, 1600);
+      resetZoom();
+    }
+
+    function resetZoom() {
+      isTouchZoomed = false;
+      zoomStage.classList.remove("zoomed");
+      modalImg.style.transformOrigin = "center center";
+      zoomHint.textContent = "Pasa el cursor o toca para hacer zoom";
+    }
+
+    // Zoom en escritorio siguiendo el puntero
+    zoomStage.addEventListener("mousemove", (e) => {
+      const rect = zoomStage.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      modalImg.style.transformOrigin = `${x}% ${y}%`;
+      zoomStage.classList.add("zoomed");
+      zoomHint.textContent = "Zoom activo (2.3x)";
+    });
+
+    zoomStage.addEventListener("mouseleave", () => {
+      if (!isTouchZoomed) resetZoom();
+    });
+
+    // Zoom con toque en celular o clic
+    zoomStage.addEventListener("click", (e) => {
+      isTouchZoomed = !isTouchZoomed;
+      if (isTouchZoomed) {
+        const rect = zoomStage.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        modalImg.style.transformOrigin = `${x}% ${y}%`;
+        zoomStage.classList.add("zoomed");
+        zoomHint.textContent = "Toca de nuevo para alejar";
+      } else {
+        resetZoom();
+      }
+    });
+
+    function openModal(uid) {
+      const p = allProducts.find(item => item._uid === uid);
+      if (!p) return;
+
+      // Construir lista de imágenes disponibles (1 o 2)
+      const images = [p.imagen, p.imagen_hover].filter(url => url && url.trim() !== "");
+      const initialImg = images.length ? images[0] : "";
+      setModalMainImage(initialImg);
+
+      // Miniaturas si hay 2 imágenes cargadas
+      const thumbsContainer = document.getElementById("modalThumbs");
+      if (images.length > 1) {
+        thumbsContainer.innerHTML = images.map((imgUrl, idx) => `
+          <button type="button" class="thumb-btn ${idx === 0 ? 'active' : ''}" data-url="${imgUrl}">
+            <img src="${formatImageUrl(imgUrl, 200)}" alt="Vista ${idx + 1}" onerror="handleImgError(this)">
+          </button>
+        `).join("");
+
+        thumbsContainer.querySelectorAll(".thumb-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            thumbsContainer.querySelectorAll(".thumb-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            setModalMainImage(btn.dataset.url);
+          });
+        });
+      } else {
+        thumbsContainer.innerHTML = "";
+      }
+
+      document.getElementById("modalCat").textContent = p.categoria || "Pieza";
       document.getElementById("modalTitle").textContent = p.nombre;
-      document.getElementById("modalMaterial").textContent = p.material || "";
+      document.getElementById("modalId").textContent = `Código: ${p.id}`;
+      
+      const matEl = document.getElementById("modalMaterial");
+      matEl.textContent = p.material || "";
+      matEl.style.display = p.material ? "block" : "none";
+
       document.getElementById("modalPrice").textContent = p.precio || "Consultar precio";
-      document.getElementById("modalDesc").textContent = p.descripcion || "";
+      document.getElementById("modalDesc").textContent = p.descripcion || "Pieza disponible bajo pedido o entrega inmediata. Contáctanos por WhatsApp para más detalles.";
+      
       document.getElementById("modalDirectWaBtn").onclick = () => window.open(buildSingleWhatsAppUrl(p), "_blank");
-      document.getElementById("modalAddBagBtn").onclick = () => { addToBag(p.id); closeModal(); };
+      document.getElementById("modalAddBagBtn").onclick = () => { addToBag(p._uid); closeModal(); };
       document.getElementById("productModal").classList.add("open");
     }
 
     function closeModal() {
+      resetZoom();
       document.getElementById("productModal").classList.remove("open");
     }
 
-    function addToBag(id) {
-      const product = allProducts.find(p => p.id === id);
+    // Lista de cotización múltiple
+    function addToBag(uid) {
+      const product = allProducts.find(p => p._uid === uid);
       if (!product) return;
-      const existing = quoteBag.find(item => item.id === id);
+      const existing = quoteBag.find(item => item._uid === uid);
       if (existing) { existing.qty += 1; }
       else { quoteBag.push({ ...product, qty: 1 }); }
       updateBagUI();
       toggleDrawer(true);
     }
 
-    function removeFromBag(id) {
-      quoteBag = quoteBag.filter(item => item.id !== id);
+    function removeFromBag(uid) {
+      quoteBag = quoteBag.filter(item => item._uid !== uid);
       updateBagUI();
     }
 
@@ -859,13 +1060,13 @@
       }
       container.innerHTML = quoteBag.map(item => `
         <div class="drawer-item">
-          <img src="${formatImageUrl(item.imagen)}" alt="${item.nombre}" onerror="handleImgError(this)">
+          <img src="${formatImageUrl(item.imagen, 200)}" alt="${item.nombre}" onerror="handleImgError(this)">
           <div class="drawer-item-info">
             <strong>${item.nombre}</strong><br>
             <span style="color: var(--text-secondary); font-size: 11px;">${item.categoria} • Cant: ${item.qty}</span><br>
             <span>${item.precio || 'Cotizar'}</span>
           </div>
-          <button onclick="removeFromBag('${item.id}')" style="background:none; border:none; cursor:pointer; font-size:16px;">&times;</button>
+          <button onclick="removeFromBag('${item._uid}')" style="background:none; border:none; cursor:pointer; font-size:16px;">&times;</button>
         </div>
       `).join("");
     }
